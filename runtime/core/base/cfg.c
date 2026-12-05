@@ -188,6 +188,7 @@ static const CfgRow rows[] = {
     S("MODS_PLAYED", "launcher", "", NULL, LIVE),   // the mods of the last start: a new set backs the save up first (launcher)
     S("GB_MATURE", "launcher", "obfuscate", "obfuscate|show", LIVE),   // the GameBanana tab's rated mods: blurred, or shown
                                                      // (a blurred page still names the content ratings)
+    S("SETUP_CFLAGS", "launcher", "", NULL, LIVE),   // extra compiler flags for the game code (Set up page; gamecode.py extra_cflags)
     S("GAME_DIR", "launcher", "", NULL, RESTART),   // unset: beside the executable; the launcher remembers the selection there
     // The start screen itself: the classic one (ui/launcher) or the native one (ui/shell; MKW_UI in the environment says the
     // same and wins), and the native one's look (ui/kit kit_theme.h)

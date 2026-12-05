@@ -79,6 +79,38 @@ def cpu_level() -> str:
     return level
 
 
+# MKW_SETUP_CFLAGS (the launcher's Set up page): the flags it takes, all of which change only how the same C is
+# optimized. Not -march/-mcpu: the code is built for x86-64-v3 already, and what a newer CPU adds is mostly AVX-512,
+# whose registers kern_ap_stub does not save (runtime/core/kernel/kernel_preempt.c: YMM0-15); zig 0.15 also takes
+# -mtune=X as -mcpu=X (AVX-512 on a znver4), so -mtune reaches clang as -tune-cpu (scheduling only). Not -ffast-math
+# and the like, which change results. Not -flto (one link of every chunk's bitcode).
+SAFE_CFLAGS = ("-fvectorize", "-fno-vectorize", "-fslp-vectorize", "-fno-slp-vectorize", "-funroll-loops",
+               "-fno-unroll-loops")  # fmt: skip
+
+
+def extra_cflags(zig: bool) -> list[str]:
+    """The player's own flags for the game code (MKW_SETUP_CFLAGS), put after the setup's: -O1/-O2/-O3/-Os,
+    -mtune=<cpu> and SAFE_CFLAGS. zig cc: -O through -Xclang, after the setup's -Xclang -O1 (the last one counts).
+    They are in every object's key (a change compiles the chunks again) but not in the game id (build.game_id): the
+    runtime takes the library either way. Anything else stops the setup with the flag named."""
+    out: list[str] = []
+    for f in os.environ.get("MKW_SETUP_CFLAGS", "").split():
+        if re.fullmatch(r"-O[123s]", f):
+            out += ["-Xclang", f] if zig else [f]
+        elif m := re.fullmatch(r"-mtune=([a-z][a-z0-9_.-]*)", f):
+            out += ["-Xclang", "-tune-cpu", "-Xclang", m[1]] if zig else [f]
+        elif f in SAFE_CFLAGS:
+            out.append(f)
+        elif f.startswith(("-march=", "-mcpu=")):
+            sys.exit(f"MKW_SETUP_CFLAGS: {f}: the game code is built for x86-64-v3 (AVX2, FMA, BMI2) already, and a "
+                     "newer CPU's extras (AVX-512) are not saved when a thread is preempted. -mtune=<cpu> tunes for it.")
+        else:
+            sys.exit(f"MKW_SETUP_CFLAGS: {f} is not taken (-O1, -O2, -O3, -Os, -mtune=<cpu>, {', '.join(SAFE_CFLAGS)})")
+    if out:
+        print(f"compile: extra flags {' '.join(out)}", file=sys.stderr)
+    return out
+
+
 def compile_game(
     game: Path, exefs: Path, work: Path, cc: list[str], target: str, jobs: int, dest: Path | None = None
 ) -> None:
@@ -102,6 +134,7 @@ def compile_game(
                  for f in flags if f != "-ffixed-x18"]  # fmt: skip
         flags += ["-Xclang", "-O1", "-fno-vectorize", "-fno-slp-vectorize", "-fomit-frame-pointer", "-g0",
                   "-fno-sanitize=all"]  # fmt: skip
+    flags += extra_cflags(Path(cc[0]).stem == "zig")
     srcs = sorted(p for mod in build.gen_modules(gen) for p in (gen / mod).glob("*.c"))
     obj.mkdir(parents=True, exist_ok=True)
     (obj / "modules.c").write_text(build.module_glue(gen, exefs, True))

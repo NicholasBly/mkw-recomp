@@ -3225,6 +3225,24 @@ msgctxt "UI_LAUNCH_SETUP_AGAIN_HINT"
 msgid "After a game update, or when the game files look damaged. The steps already done are kept."
 msgstr "게임 업데이트 후, 또는 게임 파일이 손상된 것처럼 보일 때. 이미 한 단계는 그대로 유지됩니다."
 
+#. Step 3 of the setup: a text box for extra compiler flags (advanced; empty for most players).
+msgctxt "UI_LAUNCH_CFLAGS"
+msgid "Extra compiler flags (advanced, optional)"
+msgstr ""
+
+#. Grey text inside the empty compiler flags box. Keep the flags as they are.
+msgctxt "UI_LAUNCH_CFLAGS_HINT"
+msgid "e.g. -O2 -mtune=znver4"
+msgstr ""
+
+#. Under the compiler flags box.
+msgctxt "UI_LAUNCH_CFLAGS_NOTE"
+msgid ""
+"Takes -O1, -O2, -O3, -Os, -mtune=<cpu> and the vectorize and unroll switches. Set up again to use "
+"them; leave it empty if unsure. A game built with -mtune for this PC still runs elsewhere, but "
+"set it up again after moving it."
+msgstr ""
+
 #. The start screen's page with the saves, the shortcuts, the updates and reporting a problem.
 msgctxt "UI_LAUNCH_TOOLS"
 msgid "Tools"

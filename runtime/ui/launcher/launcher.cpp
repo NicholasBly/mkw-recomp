@@ -1391,6 +1391,18 @@ static void setup_steps(const SetupState &st, bool ready, float act_h) {
     // its own ID: the same words as the "Set up again" header around it, the two widgets shared one, and a controller's
     // A (or Enter) that opened the header also pressed this button: the whole setup started at once (B4, gamescope
     // with a virtual pad, 23/11/2026; ui_id_check logged the shared ID). A mouse click hit only the header.
+    // extra compiler flags for the game code (MKW_SETUP_CFLAGS, tools/prepare/gamecode.py extra_cflags), kept in mkw.ini
+    static char cflags[256];
+    static bool cflags_read;
+    if (!cflags_read) snprintf(cflags, sizeof cflags, "%s", cfg_value("MKW_SETUP_CFLAGS")), cflags_read = true;
+    ImGui::TextUnformatted(menu_text(UI_LAUNCH_CFLAGS));
+    ImGui::SetNextItemWidth(fminf(ImGui::GetContentRegionAvail().x, 600 * s));
+    if (ImGui::InputTextWithHint("##cflags", menu_text(UI_LAUNCH_CFLAGS_HINT), cflags, sizeof cflags))
+        cfg_set("MKW_SETUP_CFLAGS", cflags);
+    if (ImGui::IsItemDeactivatedAfterEdit() && !cfg_save()) rt_log("launcher: mkw.ini could not be written");
+    ImGui::PushTextWrapPos(0);
+    ImGui::TextColored(col4(LOOK_DIM), "%s", menu_text(UI_LAUNCH_CFLAGS_NOTE));
+    ImGui::PopTextWrapPos();
     char go[160];
     snprintf(go, sizeof go, "%s##setup_go", menu_text(ready ? UI_LAUNCH_SETUP_AGAIN : UI_LAUNCH_SETUP));
     if (accent_button(go, ImVec2(0, act_h)))

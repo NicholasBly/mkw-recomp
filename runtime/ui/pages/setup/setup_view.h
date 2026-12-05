@@ -20,6 +20,7 @@ struct SetupView {
     std::string source;          // the copy: a folder, or a .nup / .nx file
     bool link_romfs = false;     // 0 copy the RomFS into the game folder, 1 use it where it is
     bool expanded = false;       // "Set up again" opened (a set up game only)
+    std::string cflags;          // extra compiler flags for the game code (MKW_SETUP_CFLAGS)
     // the snapshot
     bool tools = true;           // the setup's tools are there (setup_available)
     bool ready = false;          // the game files are set up (rt_game_present)
@@ -39,6 +40,7 @@ struct SetupOut {
     bool cancel = false;
     bool open_folder = false, open_log = false;
     bool finish = false;     // Done, after a setup that finished
+    bool cflags = false;     // the compiler flags were edited (SetupView::cflags)
 };
 
 SetupOut setup_view(kit::Ui &ui, SetupView &v, const PageRect &r);

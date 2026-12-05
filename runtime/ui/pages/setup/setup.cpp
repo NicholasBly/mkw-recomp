@@ -102,6 +102,7 @@ void enter(void) {
     g_view.ready = rt_game_present() != 0;
     g_first_run = !g_view.ready;
     read_info(g_view);
+    g_view.cflags = cfg_value("MKW_SETUP_CFLAGS");
     if (g_view.tools && !g_inited) finddumps_start(exe.c_str(), cfg_game_dir());
     g_inited = true;
 }
@@ -136,6 +137,10 @@ void setup(kit::Ui &ui, const ShellCtx &ctx, PageRect r) {
     }
 
     const std::string &exe = env::exe_dir();
+    if (out.cflags) {
+        cfg_set("MKW_SETUP_CFLAGS", v.cflags.c_str());
+        if (!cfg_save()) rt_log("setup: mkw.ini could not be written");
+    }
     if (out.pick_folder) pick(true, v.source);
     if (out.pick_file) pick(false, v.source);
     if (out.start) setup_start(exe.c_str(), cfg_game_dir(), v.source.empty() ? nullptr : v.source.c_str(), v.link_romfs);

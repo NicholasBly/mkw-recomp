@@ -156,6 +156,17 @@ float setup_steps(Ui &ui, SetupView &v, float x0, float y, float x1, SetupOut &o
         y += a.h;
     }
 
+    TextSpec flags;   // extra compiler flags for the game code (tools/prepare/gamecode.py extra_cflags)
+    flags.id = "setup.cflags";
+    flags.label = T(UI_LAUNCH_CFLAGS);
+    flags.placeholder = T(UI_LAUNCH_CFLAGS_HINT);
+    flags.max_length = 200;
+    flags.enabled = !busy;
+    flags.captions.push_back({T(UI_LAUNCH_CFLAGS_NOTE), 0});
+    const Reply cf = ui.TextRow(flags, &v.cflags, x0, y, x1);
+    if (cf.changed) out.cflags = true;
+    y += cf.h + 8;
+
     y += ui.Section(T(UI_LAUNCH_SETUP), x0, y, x1, 24);
     ButtonSpec go;
     go.id = "setup.go";

@@ -153,3 +153,27 @@ def test_cpu_level_from_the_package_marker(monkeypatch: pytest.MonkeyPatch, tmp_
     assert gamecode.cpu_level() == "v2"
     monkeypatch.setenv("MKW_SETUP_CPU", "v3")
     assert gamecode.cpu_level() == "v3"
+
+
+def test_extra_cflags(monkeypatch: pytest.MonkeyPatch) -> None:
+    """MKW_SETUP_CFLAGS (the launcher's Set up page): -O and -mtune reach zig's clang through -Xclang (zig cc takes
+    -mtune=znver4 as -mcpu=znver4, AVX-512 the preemption does not save), the vectorize and unroll switches as they
+    are; -march and anything unlisted stop the setup. Empty: nothing added."""
+    monkeypatch.delenv("MKW_SETUP_CFLAGS", raising=False)
+    assert gamecode.extra_cflags(True) == []
+    monkeypatch.setenv("MKW_SETUP_CFLAGS", " -O2  -mtune=znver4 -fvectorize ")
+    assert gamecode.extra_cflags(True) == ["-Xclang", "-O2", "-Xclang", "-tune-cpu", "-Xclang", "znver4", "-fvectorize"]
+    assert gamecode.extra_cflags(False) == ["-O2", "-mtune=znver4", "-fvectorize"]
+    for bad in ("-march=znver4", "-mcpu=znver4", "-ffast-math", "-Ofast", "-flto", "-O2 -o x", "-mtune=$(x)"):
+        monkeypatch.setenv("MKW_SETUP_CFLAGS", bad)
+        with pytest.raises(SystemExit):
+            gamecode.extra_cflags(True)
+
+
+def test_extra_cflags_keep_the_game_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The flags are the player's: the runtime takes the library built with them (build.game_id is the same)."""
+    monkeypatch.delenv("MKW_SETUP_CFLAGS", raising=False)
+    before = gamecode.build.game_id()
+    monkeypatch.setenv("MKW_SETUP_CFLAGS", "-O2 -mtune=znver4")
+    gamecode.extra_cflags(True)
+    assert gamecode.build.game_id() == before

@@ -11,6 +11,7 @@
 #include "vk_gpu_check.h"
 
 extern "C" {
+#include "cfg.h"
 #include "platform/platform.h"
 void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 extern const char rt_port_version[];
@@ -147,6 +148,15 @@ void setup_start(const char *exe_dir, const char *game_dir, const char *source, 
     if (link_romfs < 0) args[11] = nullptr;
     rt_log("setup: %s %s --game %s --runtime %s --source %s --romfs %s", python, script, game_dir, exe_dir, source ? source : "(last)",
            link_romfs < 0 ? "(last)" : link_romfs ? "link" : "copy");
+    // the player's compiler flags (Set up page) reach gamecode.py as MKW_SETUP_CFLAGS: set in SDL's copy of the
+    // environment, the one SDL_CreateProcess hands on (the C runtime's putenv does not reach it)
+    const char *cflags = cfg_value("MKW_SETUP_CFLAGS");
+    if (*cflags) {
+        SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "MKW_SETUP_CFLAGS", cflags, true);
+        rt_log("setup: extra compiler flags %s", cflags);
+    } else {
+        SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "MKW_SETUP_CFLAGS");
+    }
     g_proc = proc_spawn(args, true);
     if (!g_proc) {
         set_finished(-1, "", SDL_GetError());
